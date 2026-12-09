@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XannyPanda character concepts</title>
+<meta name="claude:search" content="A 3D character lineup of three cute red panda designs for a virtual pet game, shown on tree stumps in a misty Himalayan mountain scene. Drag to spin the models, zoom in, and tap a panda to make it wave and hop. Cards below describe each design: a plush toy, a true-to-life cub, and a big-headed cartoon buddy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a toy-maker showing a parent three prototypes.
+   IDEA: a casting call on stage: three pandas on stumps in their mountain forest home.
+   PICTURE: the live 3D lineup, big, under prayer flags and misty Himalayan ridges.
+   COLOUR and TYPE: mist sky + bamboo-forest green ground, red-panda rust accent; Fredoka titles, Nunito body.
+   LAYOUT: modest title, stage fills the first screen, three cards below, then next steps. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6efe6,#14211d);--ink:light-dark(#2b1d16,#f3e9df);--soft:light-dark(#6b5446,#c9b8aa);
+ --card:light-dark(#fffaf3,#1d2e28);--line:light-dark(#ead9c6,#2f4740);
+ --sky1:light-dark(#dcebea,#2b3550);--sky2:light-dark(#f7e7d6,#5a4a5e);
+ --m1:light-dark(#b9cad3,#3a4562);--m2:light-dark(#93aab0,#2e3a4f);--m3:light-dark(#5f8a72,#1f3a30);
+ --rust:#d9612b;--rustd:light-dark(#b24a1c,#f0874f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+header{padding:22px max(5vw,16px) 10px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,46px)}h1 b{color:var(--rustd);font-weight:600}
+header p{margin:0;color:var(--soft);max-width:60ch}
+.stage{position:relative;height:min(68vh,640px);min-height:380px;margin:0 max(2vw,8px);border-radius:28px;overflow:hidden;
+ background:linear-gradient(var(--sky1),var(--sky2) 70%)}
+.stage svg.back{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tag{position:absolute;transform:translate(-50%,0);background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px;
+ padding:3px 12px;font:600 15px Fredoka,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .3s}
+.hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;color:#fff;background:#0007;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:600 20px Fredoka,sans-serif;color:var(--ink)}
+.views{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{font:600 15px Fredoka,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--rust)}button:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:28px;display:flex;gap:10px;align-items:center}
+.card h2 span{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--rust);color:#fff;font-size:22px}
+.card .kind{color:var(--rustd);font-weight:700;margin:0}
+.card ul{margin:0;padding-left:20px}.card li{margin:2px 0}
+.sw{display:flex;gap:6px}.sw i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.card button{align-self:flex-start;margin-top:auto}
+.next{max-width:760px;margin:0 auto}.next h2{font-size:32px;margin-bottom:10px}.next p{margin:8px 0}
+.small{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.stage{height:62vh;border-radius:18px}.hint{font-size:13px}.views{top:8px;right:8px}}
+@media(prefers-reduced-motion:reduce){.tag{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Meet three <b>XannyPanda</b> candidates</h1>
+ <p>Three red panda designs, sculpted in 3D. Spin them around, zoom in, and tap one to say hi.</p>
+</header>
+
+<section class="stage" id="stage" aria-label="3D preview of the three red panda designs">
+ <svg class="back" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 330 L120 250 L210 300 L330 180 L430 270 L520 210 L640 120 L760 240 L860 190 L980 260 L1080 200 L1200 260 V600 H0Z" fill="var(--m1)"/>
+  <path d="M640 120 L600 150 L620 146 L640 160 L660 150 L680 160Z M330 180 L300 210 L318 205 L332 214 L345 204 L360 207Z" fill="#fff" opacity=".85"/>
+  <path d="M0 400 L150 320 L260 380 L400 300 L540 370 L700 290 L850 360 L1000 300 L1200 370 V600 H0Z" fill="var(--m2)"/>
+  <path d="M0 470 Q300 420 600 455 T1200 440 V600 H0Z" fill="var(--m3)"/>
+  <path id="flagline" d="M-20 40 Q600 150 1220 40" fill="none" stroke="#8a6a50" stroke-width="2"/>
+  <g id="flags"></g>
+ </svg>
+ <canvas id="c" aria-label="Drag to rotate, scroll or pinch to zoom, tap a panda to make it wave"></canvas>
+ <div class="load" id="load">Waking up the pandas…</div>
+ <div id="tags"></div>
+ <div class="views" role="group" aria-label="Camera">
+  <button data-f="-1" aria-pressed="true">All three</button>
+  <button data-f="0" aria-pressed="false">A</button>
+  <button data-f="1" aria-pressed="false">B</button>
+  <button data-f="2" aria-pressed="false">C</button>
+ </div>
+ <div class="hint">Drag to spin · scroll or pinch to zoom · tap a panda</div>
+</section>
+
+<section class="band">
+ <div class="cards" id="cards"></div>
+</section>
+
+<section class="band next">
+ <h2>Pick one, or mix and match</h2>
+ <p>Reply with a letter, or combine parts, like “A’s fluffy body with C’s big sparkly eyes” or “B, but with the scarf.” Colors, fur length, eye size and outfits are all easy to change.</p>
+ <p>Once you pick, the panda moves into its Himalayan hut with a Living Room, Bedroom and Kitchen, and learns to talk, play pretend and remember Xandria.</p>
+ <p class="small">Early concept sculpts built in code. The final character gets more polish: talking mouth, happy and sleepy faces, and dance moves.</p>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{
+ const g=document.getElementById('flags'),cols=['#3b7dd8','#f4f1ea','#d8442f','#3c9a5f','#f2c230'];let h='';
+ for(let i=0;i<22;i++){const t=(i+.5)/22,x=-20+1240*t,y=40+220*t*(1-t);h+=`<path d="M${x-14} ${y} L${x+14} ${y+2} L${x} ${y+30}Z" fill="${cols[i%5]}" opacity=".9"/>`}
+ g.innerHTML=h;
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z), C=h=>new THREE.Color(h);
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+const segD=(p,a,b)=>{const ab=b.clone().sub(a),t=Math.min(1,Math.max(0,p.clone().sub(a).dot(ab)/ab.lengthSq()));return p.distanceTo(a.clone().addScaledVector(ab,t))};
+const M=(p=[0,0,0],r=[0,0,0],s=[1,1,1])=>new THREE.Matrix4().compose(V3(...p),new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)),V3(...s));
+const KEY=V3(.45,.8,.65).normalize(), FILL=V3(-.7,.3,.4).normalize();
+
+/* ---------- fur: shell rendering ---------- */
+const VS=`attribute vec3 fcol;attribute float flen;uniform float uLayer,uDroop;
+varying vec3 vCol,vN,vObj,vW;varying float vLen;
+void main(){vec3 p=position+normal*flen*uLayer;vec4 w=modelMatrix*vec4(p,1.);
+w.y-=uDroop*uLayer*uLayer*flen;vN=normalize(mat3(modelMatrix)*normal);vW=w.xyz;vObj=position;vCol=fcol;vLen=flen;
+gl_Position=projectionMatrix*viewMatrix*w;}`;
+const FS=`uniform float uLayer,uDensity;uniform vec3 uKey,uFill;varying vec3 vCol,vN,vObj,vW;varying float vLen;
+float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+void main(){float h=.5;
+if(uLayer>0.){if(vLen<.006)discard;vec3 q=vObj*uDensity,c=floor(q),f=fract(q);
+ vec3 ctr=.25+.5*vec3(h31(c),h31(c+17.3),h31(c+41.7));h=h31(c+3.1);
+ float r=.5*(1.-uLayer/(.4+.6*h));if(r<=0.||length(f-ctr)>r)discard;}
+vec3 N=normalize(vN),V=normalize(cameraPosition-vW);
+float key=max(0.,dot(N,uKey)*.6+.4),fill=max(0.,dot(N,uFill)*.5+.5),sky=N.y*.5+.5,rim=pow(1.-max(dot(N,V),0.),3.);
+vec3 col=vCol*(.88+.24*h);
+vec3 lit=col*(key*vec3(1.,.95,.88)*1.25+fill*vec3(.55,.6,.75)*.35+mix(vec3(.28,.22,.2),vec3(.5,.55,.62),sky)*.5);
+lit=lit*mix(.5,1.,uLayer)+rim*uLayer*vec3(1.,.9,.8)*.4*(col+.25);
+gl_FragColor=vec4(lit,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+function furMats(n,density,droop){const a=[];for(let i=0;i<=n;i++)a.push(new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,
+ uniforms:{uLayer:{value:i/n},uDensity:{value:density},uDroop:{value:droop},uKey:{value:KEY},uFill:{value:FILL}}}));return a}
+function part(geo,{m,col,len,shape}){
+ const pos=geo.attributes.position,n=pos.count,cs=new Float32Array(n*3),ls=new Float32Array(n),v=V3();
+ for(let i=0;i<n;i++){v.fromBufferAttribute(pos,i);if(shape){shape(v);pos.setXYZ(i,v.x,v.y,v.z)}
+  const c=col(v,i);cs.set([c.r,c.g,c.b],i*3);ls[i]=typeof len=='function'?len(v,i):len}
+ if(shape)geo.computeVertexNormals();
+ geo.setAttribute('fcol',new THREE.BufferAttribute(cs,3));geo.setAttribute('flen',new THREE.BufferAttribute(ls,1));
+ geo.deleteAttribute('uv');if(m)geo.applyMatrix4(m);return geo}
+function furGroup(parts,mats,pid){const g=new THREE.Group(),geo=mergeGeometries(parts);
+ mats.forEach((mt,i)=>{const me=new THREE.Mesh(geo,mt);if(i==0)me.userData.pid=pid;else me.raycast=()=>{};g.add(me)});return g}
+const sph=(a=40,b=28)=>new THREE.SphereGeometry(1,a,b);
+function limb(a,b,r,colF,len){const d=a.clone().sub(b),L=d.length(),g=new THREE.CapsuleGeometry(r,L,8,18);
+ const q=new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.normalize());
+ return part(g,{col:v=>colF(v.y/(L/2+r)),len,m:new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),q,V3(1,1,1))})}
+
+/* ---------- small textures ---------- */
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const radial=(stops)=>tex(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);stops.forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,w,w)});
+const SHADOW=radial([[0,'rgba(30,20,10,.55)'],[.6,'rgba(30,20,10,.2)'],[1,'rgba(30,20,10,0)']]);
+const BLUSH=radial([[0,'rgba(255,120,130,.75)'],[.7,'rgba(255,140,150,.25)'],[1,'rgba(255,150,160,0)']]);
+
+/* ---------- the three designs ---------- */
+const PAL={
+ pip:{rust:'#e2733a',rustL:'#f6a066',rustD:'#b9542a',white:'#fff4e6',belly:'#7a4128',dark:'#4f2c1f',tear:'#c95c2c',tearAmt:.6,ring:'#f8cf9f',tip:'#86412a',earIn:'#fbe3cf',iris:'#7a4422',pad:'#f4a3a0'},
+ ember:{rust:'#b8471c',rustL:'#d26430',rustD:'#86300f',white:'#f3eadc',belly:'#2a1711',dark:'#1d110c',tear:'#8c3616',tearAmt:1,ring:'#d88a50',tip:'#35190e',earIn:'#e7dacb',iris:'#4b2a14',pad:'#3a2a26'},
+ mochi:{rust:'#ff7d3c',rustL:'#ffa862',rustD:'#d95a22',white:'#fffaf2',belly:'#8f4c30',dark:'#5c3526',tear:'#e5692e',tearAmt:.5,ring:'#ffd6a6',tip:'#a5492a',earIn:'#ffe8d8',iris:'#5a3018',pad:'#ffb3b3'}};
+for(const p of Object.values(PAL))for(const k in p)if(typeof p[k]=='string')p[k]=C(p[k]);
+
+const DESIGNS=[
+ {id:'pip',letter:'A',name:'Pip',kind:'The cuddly plush',sit:true,fur:.05,density:85,shells:18,droop:.4,
+  body:{y:.62,s:[.6,.66,.54]},neck:[0,1.12,.04],head:{off:[0,.42,.04],s:[.64,.55,.56]},
+  ear:{dir:[.62,.72,-.05],s:[.22,.25,.1],point:.3,tilt:.4},cheek:{dir:[.78,-.32,.38],s:[.2,.17,.18]},muzzle:{dir:[0,-.38,.92],s:[.24,.16,.2]},
+  eye:{dir:[.37,.04,.93],R:.1,tall:1.12},nose:[.075,.05,.055],mouth:.035,blush:true,
+  arm:{sh:[.42,.98,.25],paw:[.3,.5,.6],r:.12},leg:{thigh:[.34,.3,.18],ts:[.26,.24,.3],a:[.36,.13,.32],b:[.4,.13,.7],r:.12},
+  tail:{pts:[[0,.3,-.35],[.4,.18,-.8],[.9,.22,-.62],[1.05,.38,-.15],[.92,.55,.22]],R:.21,rings:6},acc:'scarf',
+  blurb:['Big round head and extra-fluffy fur','Chubby paws with pink toe beans','Cozy striped scarf','Looks like a stuffed animal come to life']},
+ {id:'ember',letter:'B',name:'Ember',kind:'The real red panda',sit:true,fur:.065,density:58,shells:20,droop:.7,
+  body:{y:.68,s:[.5,.72,.5]},neck:[0,1.25,.12],head:{off:[0,.34,.08],s:[.5,.43,.46]},
+  ear:{dir:[.66,.66,-.1],s:[.2,.25,.09],point:.5,tilt:.5},cheek:{dir:[.8,-.3,.3],s:[.17,.15,.16]},muzzle:{dir:[0,-.32,.95],s:[.2,.14,.24]},
+  eye:{dir:[.4,.12,.9],R:.066,tall:1},nose:[.065,.045,.05],mouth:.028,blush:false,
+  arm:{sh:[.36,1.05,.24],paw:[.27,.52,.56],r:.1},leg:{thigh:[.3,.32,.15],ts:[.22,.24,.32],a:[.32,.12,.3],b:[.36,.12,.66],r:.1},
+  tail:{pts:[[0,.32,-.38],[.3,.15,-.92],[.95,.15,-.92],[1.28,.26,-.35],[1.12,.42,.2]],R:.17,rings:8},acc:null,
+  blurb:['True-to-life colors and face markings','Long ringed tail and shaggy mountain fur','Dark legs and belly, like the real animal','Closest to a nature-show red panda']},
+ {id:'mochi',letter:'C',name:'Mochi',kind:'The cartoon buddy',sit:false,fur:.04,density:95,shells:16,droop:.25,
+  body:{y:.72,s:[.46,.5,.42]},neck:[0,1.12,.02],head:{off:[0,.58,.04],s:[.8,.68,.68]},
+  ear:{dir:[.6,.75,-.05],s:[.26,.3,.1],point:.25,tilt:.35},cheek:{dir:[.82,-.32,.38],s:[.22,.18,.2]},muzzle:{dir:[0,-.4,.92],s:[.26,.17,.2]},
+  eye:{dir:[.36,-.02,.93],R:.15,tall:1.2},nose:[.08,.055,.06],mouth:.04,blush:true,
+  arm:{sh:[.4,.98,.05],paw:[.56,.6,.18],r:.11},leg:{hip:[.2,.45,0],ankle:[.21,.14,.03],r:.14,foot:[.22,.08,.12],fs:[.16,.1,.22]},
+  tail:{pts:[[0,.45,-.35],[.2,.5,-.85],[.35,.95,-1.05],[.4,1.35,-1],[.3,1.6,-.85]],R:.2,rings:5},acc:'leaf',
+  blurb:['Giant head and sparkly anime eyes','Rosy cheeks, stands on two feet','Leaf hat and prayer-flag bandana','Most expressive for talking and dancing']}];
+
+/* ---------- builder ---------- */
+const glossy=(c,r=.25)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:1,clearcoatRoughness:.05});
+function ellSurf(c,s,dir){const n=V3(...dir).normalize();return{p:V3(c[0]+s[0]*n.x,c[1]+s[1]*n.y,c[2]+s[2]*n.z),n:V3(n.x/s[0],n.y/s[1],n.z/s[2]).normalize()}}
+function place(obj,p,n,out=0){obj.position.copy(p).addScaledVector(n,out);obj.quaternion.setFromUnitVectors(V3(0,0,1),n);return obj}
+
+function buildPanda(D,pid){
+ const P=PAL[D.id],F=D.fur,mats=furMats(D.shells,D.density,D.droop),root=new THREE.Group();
+ const api={root,D,blink:0,nextBlink:1+Math.random()*3,wave:-1,phase:Math.random()*6};
+ /* body + legs */
+ const bodyParts=[],bc=[0,D.body.y,0],bs=D.body.s;
+ bodyParts.push(part(sph(),{m:M(bc,[0,0,0],bs),len:F,col:d=>{const c=P.rust.clone();
+  c.lerp(P.belly,ss(.1,.55,d.z)*ss(.45,-.15,d.y));c.lerp(P.rustL,ss(.5,1,d.y)*.3*(1-ss(0,.5,d.z)));c.lerp(P.dark,ss(-.55,-.95,d.y));return c}}));
+ const limbCol=(t)=>P.dark.clone().lerp(P.rustD,ss(.3,.95,t)*.7);
+ for(const sx of[-1,1]){
+  if(D.sit){const L=D.leg;
+   bodyParts.push(part(sph(),{m:M([L.thigh[0]*sx,L.thigh[1],L.thigh[2]],[0,0,0],L.ts),len:F*.9,col:d=>P.dark.clone().lerp(P.belly,ss(-.2,.8,d.y)*.6)}));
+   bodyParts.push(limb(V3(L.a[0]*sx,L.a[1],L.a[2]),V3(L.b[0]*sx,L.b[1],L.b[2]),L.r,t=>P.dark.clone().lerp(P.belly,ss(.3,1,t)*.4),F*.55));
+  }else{const L=D.leg;
+   bodyParts.push(limb(V3(L.hip[0]*sx,...L.hip.slice(1)),V3(L.ankle[0]*sx,...L.ankle.slice(1)),L.r,limbCol,F*.6));
+   bodyParts.push(part(sph(),{m:M([L.foot[0]*sx,L.foot[1],L.foot[2]],[0,0,0],L.fs),len:F*.5,col:()=>P.dark.clone()}));}
+ }
+ const body=furGroup(bodyParts,mats,pid);root.add(body);api.body=body;
+ if(D.sit){const L=D.leg;for(const sx of[-1,1]){ // toe beans on the soles, facing forward
+  const tip=V3(L.b[0]*sx,L.b[1],L.b[2]),dir=V3(L.b[0]*sx-L.a[0]*sx,0,L.b[2]-L.a[2]).normalize(),front=tip.clone().addScaledVector(dir,L.r+F*.35);
+  const pm=new THREE.MeshStandardMaterial({color:P.pad,roughness:.55});
+  const pad=new THREE.Mesh(sph(20,14),pm);place(pad,front.clone().add(V3(0,-.02,0)),dir);pad.scale.set(L.r*.55,L.r*.45,.03);root.add(pad);
+  for(let k=-1;k<=1;k++){const b=new THREE.Mesh(sph(14,10),pm);place(b,front.clone().add(V3(k*L.r*.5,L.r*.55,-.01)),dir);b.scale.set(L.r*.2,L.r*.2,.025);root.add(b)}}}
+ /* arms, each with a shoulder pivot */
+ api.arms=[];
+ for(const sx of[-1,1]){const A=D.arm,sh=V3(A.sh[0]*sx,A.sh[1],A.sh[2]),paw=V3(A.paw[0]*sx,A.paw[1],A.paw[2]);
+  const g=furGroup([limb(V3(0,0,0),paw.clone().sub(sh),A.r,limbCol,F*.6)],mats,pid);g.position.copy(sh);root.add(g);api.arms.push(g)}
+ /* tail */
+ {const T=D.tail,o=V3(...T.pts[0]),curve=new THREE.CatmullRomCurve3(T.pts.map(p=>V3(...p).sub(o))),TS=120,RS=24;
+  const rad=t=>T.R*(.62+.55*Math.sin(Math.PI*Math.min(t*.92+.04,1)))*(t>.85?1-(t-.85)*3.4:1);
+  const geo=new THREE.TubeGeometry(curve,TS,1,RS,false),pos=geo.attributes.position,v=V3();
+  for(let i=0;i<=TS;i++){const c=curve.getPointAt(i/TS),r=rad(i/TS);for(let j=0;j<=RS;j++){const k=i*(RS+1)+j;v.fromBufferAttribute(pos,k).sub(c).multiplyScalar(r).add(c);pos.setXYZ(k,v.x,v.y,v.z)}}
+  const tcol=t=>{const ring=.5+.5*Math.cos(t*T.rings*2*Math.PI);return P.rust.clone().lerp(P.ring,ss(.55,.8,ring)*ss(.06,.15,t)).lerp(P.tip,ss(.8,.97,t))};
+  const tg=part(geo,{col:(_,k)=>tcol(Math.floor(k/(RS+1))/TS),len:F*1.5});
+  const end=curve.getPointAt(1),cap=part(sph(24,16),{m:M([end.x,end.y,end.z],[0,0,0],[rad(1)*1.02,rad(1)*1.02,rad(1)*1.02]),col:()=>P.tip.clone(),len:F*1.5});
+  const g=furGroup([tg,cap],mats,pid);g.position.copy(o);root.add(g);api.tail=g}
+ /* head */
+ const H=new THREE.Group();H.position.set(...D.neck);root.add(H);api.head=H;
+ const hc=D.head.off,hs=D.head.s,hp=[];
+ const ax=d=>Math.abs(d.x),eyeA=V3(D.eye.dir[0],D.eye.dir[1],D.eye.dir[2]).normalize();
+ const headLen=d=>F*(1-.6*ss(.55,.92,d.z)*(1-ss(.3,.65,ax(d))))*(1+.4*ss(.3,-.4,d.y)*ss(.4,.8,ax(d)));
+ hp.push(part(sph(48,36),{m:M(hc,[0,0,0],hs),len:headLen,col:d=>{const c=P.rust.clone(),a=V3(ax(d),d.y,d.z);
+  c.lerp(P.rustL,ss(.3,.95,d.y)*.4);
+  c.lerp(P.white,1-ss(.12,.2,a.distanceTo(V3(.3,.44,.85))));                       // brow spots
+  c.lerp(P.white,ss(.22,.5,a.x)*ss(.08,-.22,d.y)*ss(-.1,.3,d.z));                   // white cheeks
+  c.lerp(P.white,ss(-.02,-.28,d.y)*ss(.5,.8,d.z)*(1-ss(.3,.48,a.x)));               // around the muzzle
+  c.lerp(P.tear,(1-ss(.07,.13,segD(a,V3(eyeA.x,eyeA.y,eyeA.z),V3(.3,-.5,.82))))*P.tearAmt); // tear marks
+  c.lerp(P.rustD,ss(-.2,-.9,d.z)*ss(.2,-.6,d.y)*.5);return c}}));
+ for(const sx of[-1,1]){const E=D.ear,s=ellSurf(hc,hs,[E.dir[0]*sx,E.dir[1],E.dir[2]]);
+  hp.push(part(sph(32,24),{shape:v=>{v.x*=1-E.point*Math.max(0,v.y)},len:v=>F*(.4+.8*ss(.6,.9,Math.hypot(v.x,v.y))),
+   col:v=>{const r=Math.hypot(v.x,v.y);const c=v.z>0?P.dark.clone().lerp(P.earIn,ss(.1,-.7,v.y)*.8):P.rustD.clone();return c.lerp(P.white,ss(.68,.88,r)*(v.z>-.3?1:.3))},
+   m:new THREE.Matrix4().makeTranslation(s.p.x,s.p.y-.03,s.p.z).multiply(M([0,0,0],[-.15,-sx*.25,-sx*E.tilt])).multiply(M([0,E.s[1]*.6,0],[0,0,0],E.s))}));
+  const ck=ellSurf(hc,hs,[D.cheek.dir[0]*sx,D.cheek.dir[1],D.cheek.dir[2]]);
+  hp.push(part(sph(),{m:M([ck.p.x-ck.n.x*.08,ck.p.y,ck.p.z-ck.n.z*.08],[0,0,0],D.cheek.s),len:F*1.6,col:d=>P.white.clone().lerp(P.rust,ss(.2,-.6,d.z)*.3)}))}
+ const mz=ellSurf(hc,hs,D.muzzle.dir),ms=D.muzzle.s,mc=mz.p.clone().addScaledVector(mz.n,-ms[2]*.35);
+ hp.push(part(sph(),{m:M(mc.toArray(),[0,0,0],ms),len:F*.3,col:d=>P.white.clone().lerp(P.rustL,ss(.5,.95,d.y)*.15)}));
+ H.add(furGroup(hp,mats,pid));
+ /* face details */
+ const nose=new THREE.Mesh(sph(24,16),glossy(C('#22140e'),.3));nose.position.set(mc.x,mc.y+ms[1]*.45,mc.z+ms[2]*.95+F*.2);nose.scale.set(...D.nose);H.add(nose);
+ const nh=new THREE.Mesh(sph(10,8),new THREE.MeshBasicMaterial({color:'#fff'}));nh.position.set(-.3,.45,.75);nh.scale.setScalar(.22);nose.add(nh);
+ const mm=new THREE.MeshStandardMaterial({color:'#3a1d12',roughness:.6});
+ for(const sx of[-1,1]){const t=new THREE.Mesh(new THREE.TorusGeometry(D.mouth,D.mouth*.22,8,20,Math.PI),mm);
+  t.position.set(mc.x+sx*D.mouth*.98,mc.y-ms[1]*.12,mc.z+ms[2]*.98+F*.15);t.rotation.set(-.25,0,Math.PI);H.add(t)}
+ api.eyes=[];
+ const irisM=glossy(P.iris,.2),ballM=glossy(C('#120a06'),.2),shine=new THREE.MeshBasicMaterial({color:'#fff'});
+ for(const sx of[-1,1]){const s=ellSurf(hc,hs,[D.eye.dir[0]*sx,D.eye.dir[1],D.eye.dir[2]]),R=D.eye.R,g=new THREE.Group(),inner=new THREE.Group();
+  const add=(mat,r,z,sz,x=0,y=0)=>{const e=new THREE.Mesh(sph(28,20),mat);e.scale.set(r,r*D.eye.tall,r*sz);e.position.set(x,y,z);inner.add(e);return e};
+  add(ballM,R,0,.62);add(irisM,R*.8,R*.16,.62);add(ballM,R*.5,R*.44,.5);
+  add(shine,R*.26,R*.72,.4,-R*.32*sx,R*.38*D.eye.tall);add(shine,R*.11,R*.72,.4,R*.3*sx,-R*.35*D.eye.tall);
+  if(D.id=='mochi')add(shine,R*.07,R*.74,.4,-R*.02*sx,R*.55);
+  place(g,s.p,s.n,headLen(V3(D.eye.dir[0]*sx,D.eye.dir[1],D.eye.dir[2]).normalize())*.25);g.add(inner);H.add(g);api.eyes.push(inner);
+  if(D.blush){const b=new THREE.Mesh(new THREE.CircleGeometry(.13,24),new THREE.MeshBasicMaterial({map:BLUSH,transparent:true,depthWrite:false}));
+   const bs=ellSurf(hc,hs,[.62*sx,-.2,.74]);place(b,bs.p,bs.n,F*1.25);b.scale.set(1.2,.8,1);b.renderOrder=5;H.add(b)}}
+ /* accessories */
+ if(D.acc=='scarf'){const st=tex(256,16,(x,w,h)=>{['#2f8f8a','#f2c14e','#fff4e6','#2f8f8a','#e9573f','#fff4e6'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*w/6,0,w/6,h)})});
+  st.wrapS=st.wrapT=THREE.RepeatWrapping;st.repeat.set(4,1);const sm=new THREE.MeshStandardMaterial({map:st,roughness:.95});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.47,.1,16,48),sm);ring.position.set(0,1.06,.03);ring.rotation.set(Math.PI/2+.18,0,0);ring.scale.set(1,1.05,.8);root.add(ring);
+  const st2=st.clone();st2.repeat.set(1,3);st2.needsUpdate=true;const end=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.36,6,12),new THREE.MeshStandardMaterial({map:st2,roughness:.95}));
+  end.position.set(.24,.82,.58);end.rotation.set(-.35,0,.22);end.scale.set(1.2,1,.45);root.add(end)}
+ if(D.acc=='leaf'){const red=new THREE.MeshStandardMaterial({color:'#d8442f',roughness:.8});
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.37,.05,12,40),red);band.position.set(0,1.07,.02);band.rotation.set(Math.PI/2+.25,0,0);root.add(band);
+  const tri=new THREE.Shape();tri.moveTo(-.25,0);tri.lineTo(.25,0);tri.quadraticCurveTo(.06,-.22,0,-.32);tri.quadraticCurveTo(-.06,-.22,-.25,0);
+  const dots=tex(64,64,(x,w)=>{x.fillStyle='#d8442f';x.fillRect(0,0,w,w);x.fillStyle='#f2c230';[[16,16],[48,40],[24,52]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,6,0,7);x.fill()})});
+  dots.wrapS=dots.wrapT=THREE.RepeatWrapping;dots.repeat.set(4,4);
+  const tm=new THREE.Mesh(new THREE.ShapeGeometry(tri),new THREE.MeshStandardMaterial({map:dots,roughness:.8,side:THREE.DoubleSide}));tm.position.set(0,1.06,.4);tm.rotation.x=-.42;root.add(tm);
+  const lf=new THREE.Shape();lf.moveTo(0,0);lf.bezierCurveTo(.14,.08,.14,.3,0,.42);lf.bezierCurveTo(-.14,.3,-.14,.08,0,0);
+  const leaf=new THREE.Mesh(new THREE.ShapeGeometry(lf,16),new THREE.MeshStandardMaterial({color:'#5fae4c',roughness:.5,side:THREE.DoubleSide}));
+  leaf.position.set(hc[0]+.12,hc[1]+hs[1]+F*.6,hc[2]-.02);leaf.rotation.set(-.5,.3,-.5);H.add(leaf);
+  const vein=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,.5,6),new THREE.MeshStandardMaterial({color:'#3d7f33'}));vein.position.set(0,.16,.002);leaf.add(vein)}
+ return api}
+
+/* ---------- scene ---------- */
+const cv=document.getElementById('c'),stage=document.getElementById('stage');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){document.getElementById('load').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100);
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
+scene.add(new THREE.HemisphereLight('#eaf2ff','#6b5a3a',1.1));const dl=new THREE.DirectionalLight('#fff3e2',2.2);dl.position.copy(KEY).multiplyScalar(10);scene.add(dl);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshBasicMaterial({map:radial([[0,'#6f9a5a'],[.55,'#5d8a4e'],[.85,'rgba(80,125,70,.6)'],[1,'rgba(80,125,70,0)']]),transparent:true,depthWrite:false}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-.42;scene.add(ground);
+const ringTex=tex(256,256,(x,w)=>{x.fillStyle='#c99a62';x.fillRect(0,0,w,w);x.strokeStyle='#a87843';for(let r=10;r<128;r+=9+Math.random()*6){x.lineWidth=1.5+Math.random()*2;x.beginPath();x.arc(128+Math.random()*3,128,r,0,7);x.stroke()}
+ const g=x.createRadialGradient(128,128,100,128,128,128);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#6b4426');x.fillStyle=g;x.fillRect(0,0,w,w)});
+const bark=new THREE.MeshStandardMaterial({color:'#7a5232',roughness:.95}),top=new THREE.MeshStandardMaterial({map:ringTex,roughness:.85});
+const X=[-2.75,0,2.75],pandas=[];
+DESIGNS.forEach((D,i)=>{const stump=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.15,.42,40),[bark,top,bark]);stump.position.set(X[i],-.21,0);scene.add(stump);
+ for(const [y,s,o] of[[.004,2.1,1],[-.415,3.2,.7]]){const sh=new THREE.Mesh(new THREE.PlaneGeometry(s,s*.9),new THREE.MeshBasicMaterial({map:SHADOW,transparent:true,depthWrite:false,opacity:o}));sh.rotation.x=-Math.PI/2;sh.position.set(X[i]+.1,y,-.05);scene.add(sh)}
+ const p=buildPanda(D,i);p.root.position.set(X[i],0,0);p.root.rotation.y=-X[i]*.08;scene.add(p.root);pandas.push(p)});
+
+const controls=new OrbitControls(cam,cv);controls.enableDamping=true;controls.minDistance=2.2;controls.maxDistance=14;controls.maxPolarAngle=1.55;controls.enablePan=false;
+let goal=null,focus=-1;
+function setFocus(f,instant){focus=f;const x=f<0?0:X[f],a=cv.clientWidth/cv.clientHeight;
+ const d=f<0?Math.max(8.6,4.7/(Math.tan(17*Math.PI/180)*a)):5.3/Math.min(1,a*1.1)**.5;
+ goal={pos:V3(x,f<0?2.1:1.5,d),tgt:V3(x,f<0?.95:1.15,0)};
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f==f));
+ if(instant){cam.position.copy(goal.pos);controls.target.copy(goal.tgt);goal=null}}
+controls.addEventListener('start',()=>goal=null);
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setFocus(+b.dataset.f));
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();setFocus(cv.clientWidth/cv.clientHeight<1?0:-1,true);
+
+/* look at pointer, tap to wave */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),look=V3(0,1.3,4),plane=new THREE.Plane(V3(0,0,1),-3);let down=null;
+const ndc=e=>{const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)};
+cv.addEventListener('pointermove',e=>{ndc(e);ray.ray.intersectPlane(plane,look)});
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;ndc(e);
+ const hit=ray.intersectObjects(pandas.map(p=>p.root),true).find(h=>{let o=h.object;while(o&&o.userData.pid===undefined)o=o.parent;return o});
+ if(hit){let o=hit.object;while(o.userData.pid===undefined)o=o.parent;const p=pandas[o.userData.pid];if(p.wave<0)p.wave=0}});
+
+/* name tags + cards */
+const tagsEl=document.getElementById('tags');const tags=DESIGNS.map(D=>{const t=document.createElement('div');t.className='tag';t.textContent=`${D.letter} · ${D.name}`;tagsEl.appendChild(t);return t});
+document.getElementById('cards').innerHTML=DESIGNS.map((D,i)=>{const P=PAL[D.id];return `<article class="card"><h2><span>${D.letter}</span>${D.name}</h2><p class="kind">${D.kind}</p>
+ <div class="sw" aria-hidden="true">${['rust','white','dark','ring'].map(k=>`<i style="background:#${P[k].getHexString()}"></i>`).join('')}</div>
+ <ul>${D.blurb.map(b=>`<li>${b}</li>`).join('')}</ul><button data-c="${i}">Look closer at ${D.name}</button></article>`}).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{setFocus(+b.dataset.c);stage.scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* animate */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,clock=new THREE.Clock(),tp=V3();
+function tick(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ if(goal){cam.position.lerp(goal.pos,.07);controls.target.lerp(goal.tgt,.07);if(cam.position.distanceTo(goal.pos)<.01)goal=null}
+ controls.update();
+ pandas.forEach((p,i)=>{const m=reduce?0:1,ph=p.phase;
+  p.body.scale.y=1+.012*Math.sin(t*2+ph)*m;
+  const lx=look.x-p.root.position.x,yaw=Math.max(-.6,Math.min(.6,Math.atan2(lx,3)*.8))-p.root.rotation.y,pitch=Math.max(-.25,Math.min(.3,-(look.y-1.6)*.12));
+  p.head.rotation.y+=(yaw-p.head.rotation.y)*.06;p.head.rotation.x+=(pitch-p.head.rotation.x)*.06;p.head.rotation.z=.07*Math.sin(t*.9+ph)*m;
+  p.tail.rotation.y=.13*Math.sin(t*1.2+ph)*m;p.tail.rotation.x=.04*Math.sin(t*.8+ph)*m;
+  p.nextBlink-=dt;if(p.nextBlink<0){p.blink=.16;p.nextBlink=2+Math.random()*4}
+  if(p.blink>0)p.blink-=dt;const bl=p.blink>0?Math.max(.08,Math.abs(p.blink-.08)/.08):1;p.eyes.forEach(e=>e.scale.y=bl);
+  let hop=0,arm=0;if(p.wave>=0){p.wave+=dt;const w=p.wave,env=Math.sin(Math.min(w/1.8,1)*Math.PI);arm=env;hop=w<.5?Math.sin(w/.5*Math.PI):0;if(w>1.8)p.wave=-1;
+   p.arms[1].rotation.z=env*2.2+Math.sin(w*14)*.3*env;p.arms[1].rotation.x=-env*.3}else{p.arms[1].rotation.z*=.9}
+  p.arms[0].rotation.z=-.04*Math.sin(t*2+ph)*m;
+  p.root.position.y=hop*.28;p.root.scale.set(1+hop*.04,1-hop*.03+(hop>0?0:0),1+hop*.04);
+  tp.set(p.root.position.x,-.42,1.05).project(cam);const r=cv.getBoundingClientRect();
+  tags[i].style.left=(tp.x*.5+.5)*r.width+'px';tags[i].style.top=Math.min(r.height-74,(-tp.y*.5+.5)*r.height)+'px';tags[i].style.opacity=tp.z<1&&Math.abs(tp.x)<1.05?1:0});
+ renderer.render(scene,cam);requestAnimationFrame(tick)}
+document.getElementById('load').remove();tick();
+</script>
+</body>
+</html>
