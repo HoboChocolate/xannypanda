@@ -38,9 +38,19 @@ def load_env():
 
 load_env()
 
+def has_credentials():
+    """True if an API key, auth token, or `ant auth login` profile is present."""
+    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        return True
+    cfg = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "anthropic"
+    return cfg.is_dir() and any(cfg.iterdir())
+
+
 try:
     import anthropic
 
+    if not has_credentials():
+        raise RuntimeError("no API key in server/.env and no `ant auth login` sign-in")
     client = anthropic.Anthropic()
 except Exception as e:  # SDK missing or no credentials
     print(f"[XannyPanda] Claude not available ({e}). Using the offline brain.")
