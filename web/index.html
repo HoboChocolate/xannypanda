@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XannyPanda</title>
+<meta name="claude:search" content="A 3D virtual pet game starring Ember, a fluffy red panda who lives in a cozy Himalayan hut with a living room, bedroom and kitchen. Children talk with Ember, feed it apples and bamboo, play the drum, tuck it into bed and invent pretend-play stories together. Side panels hold rooms, things to tap, Ember's feelings and grown-up settings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cozy, cheerful, made for an 8-year-old; grown-up controls tucked away.
+   IDEA: a storybook hut window: Ember's room fills the middle, wooden side shelves hold choices.
+   PICTURE: the live 3D room with Ember, speech bubble above its head.
+   COLOUR and TYPE: warm wood cream panels, red-panda rust accent, teal support; Fredoka + Nunito.
+   LAYOUT: rooms and things left, the room centre, Ember's feelings and grown-ups right; drawers on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f3e6d3,#1c1712);--panel:light-dark(#fffaf2,#2a221b);--ink:light-dark(#2b1d16,#f5ebe0);
+ --soft:light-dark(#7a5f4c,#c8b29e);--line:light-dark(#ead5bb,#4a3a2c);--rust:#d9612b;--rustd:light-dark(#b24a1c,#f0874f);--teal:#2f7f86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:600 16px Fredoka,Nunito,sans-serif;min-height:44px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:0 14px}
+button:hover{border-color:var(--rust)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+button[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#fff}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;height:100dvh;gap:10px;padding:10px}
+aside{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+aside h2{font-size:15px;color:var(--soft);font-weight:600;margin-bottom:8px}
+.logo{font:600 26px Fredoka,sans-serif;color:var(--rustd)}.logo small{display:block;font:600 13px Nunito,sans-serif;color:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:8px}.stack button{text-align:left;display:flex;align-items:center;gap:10px}
+.stack svg{width:26px;height:26px;flex:none}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#2a1d14}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.roomname{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#fffaf2e6;color:#2b1d16;padding:6px 18px;border-radius:999px;font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.fade{position:absolute;inset:0;background:#1c1712;opacity:0;pointer-events:none;transition:opacity .3s}
+.bubble{position:absolute;max-width:min(340px,70%);background:#fff;color:#2b1d16;border-radius:22px;padding:12px 16px;font:600 18px/1.35 Nunito,sans-serif;
+ box-shadow:0 6px 20px #0003;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .25s}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-10px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble.on{opacity:1}
+.chat{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px}
+.chat input{flex:1;font:600 18px Nunito,sans-serif;min-height:52px;border-radius:18px;border:2px solid var(--line);padding:0 16px;background:var(--panel);color:var(--ink)}
+.chat button{min-height:52px;min-width:52px;border-radius:18px}
+#mic{display:none}#mic.ok{display:block}#mic.live{background:var(--rust);color:#fff;border-color:var(--rust)}
+.meter{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;margin:6px 0;font-weight:700}
+.bar{height:16px;border-radius:999px;background:light-dark(#efe1cf,#3a2e24);overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;transition:width .6s}
+.who{display:flex;align-items:center;gap:10px}.dot{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:600 20px Fredoka}
+.who b{font:600 20px Fredoka,sans-serif;display:block}
+details{border-top:2px solid var(--line);padding-top:12px}summary{cursor:pointer;font:600 16px Fredoka,sans-serif;min-height:32px}
+details label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:15px}
+.small{font-size:13px;color:var(--soft)}
+.log{font-size:13px;max-height:180px;overflow-y:auto;background:light-dark(#f6ecdf,#221b15);border-radius:10px;padding:8px}
+.log p{margin:3px 0}.mems li{font-size:14px}
+.mems button{min-height:28px;padding:0 8px;font-size:13px;border-radius:8px;margin-left:6px}
+/* first-run setup */
+.overlay[hidden]{display:none}
+.overlay{position:absolute;inset:0;background:#1c1712b3;display:grid;place-items:center;padding:16px;z-index:5}
+.card{background:var(--panel);border-radius:26px;padding:26px;max-width:460px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:center}
+.card h1{font-size:30px}.card p{margin:0;color:var(--soft);font-size:18px}
+.card input{font:600 22px Nunito,sans-serif;min-height:56px;border-radius:16px;border:2px solid var(--line);padding:0 16px;text-align:center;background:var(--bg);color:var(--ink)}
+.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.grid button{min-width:56px;font-size:20px}
+.sw{width:52px;height:52px;border-radius:50%;padding:0;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink)}
+.big{background:var(--rust);color:#fff;border-color:var(--rust);font-size:20px;min-height:56px}
+.drawer{display:none}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr;padding:6px}
+ aside{position:fixed;top:6px;bottom:6px;width:min(300px,86vw);z-index:8;transition:transform .25s;box-shadow:0 10px 40px #0005}
+ #left{left:6px;transform:translateX(-110%)}#right{right:6px;transform:translateX(110%)}
+ aside.open{transform:none!important}
+ .drawer{display:block;position:absolute;top:10px;z-index:4;min-height:44px}.drawer.l{left:10px}.drawer.r{right:10px}
+ .roomname{top:62px}
+}
+@media(prefers-reduced-motion:reduce){.fade,.bubble,aside,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside id="left" aria-label="Rooms and things to do">
+  <div class="logo">XannyPanda<small>Ember's cozy mountain hut</small></div>
+  <section><h2>Rooms</h2><div class="stack" id="rooms"></div></section>
+  <section><h2>Things to touch</h2><div class="stack" id="things"></div></section>
+  <section><h2>Games</h2><div class="stack">
+   <button id="idea">Pretend play idea</button>
+   <button id="copycat" aria-pressed="false">Copycat game</button>
+   <button id="dance">Dance party</button>
+  </div></section>
+ </aside>
+
+ <main class="stage" id="stage">
+  <canvas id="c" aria-label="Ember's room. Tap Ember or the things in the room."></canvas>
+  <div class="roomname" id="roomname">Living Room</div>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <button class="drawer l" id="openL" aria-label="Open rooms">Rooms</button>
+  <button class="drawer r" id="openR" aria-label="Open Ember's panel">Ember</button>
+  <form class="chat" id="chat" autocomplete="off">
+   <button type="button" id="mic" aria-label="Hold to talk">Talk</button>
+   <input id="msg" placeholder="Say something to Ember…" aria-label="Message to Ember" maxlength="300">
+   <button type="submit" aria-label="Send">Send</button>
+  </form>
+  <div class="fade" id="fade"></div>
+  <div class="overlay" id="setup" hidden></div>
+ </main>
+
+ <aside id="right" aria-label="Ember and settings">
+  <section><h2>Playing now</h2><div class="who" id="who"></div><button id="switch" style="margin-top:10px">Switch player</button></section>
+  <section><h2>How Ember feels</h2><div id="meters"></div></section>
+  <details>
+   <summary>Grown-ups</summary>
+   <p class="small" id="aistatus">Checking Ember's brain…</p>
+   <label>Ember talks out loud <input type="checkbox" id="voice" checked></label>
+   <label>Voice speed <select id="rate"><option value=".85">Slow</option><option value="1" selected>Normal</option><option value="1.15">Fast</option></select></label>
+   <h3 style="font-size:15px;margin-top:12px">What Ember remembers</h3>
+   <ul class="mems" id="mems"></ul>
+   <h3 style="font-size:15px;margin-top:12px">Recent chat</h3>
+   <div class="log" id="log"><p class="small">Nothing yet.</p></div>
+   <button id="forget" style="margin-top:12px">Remove this player</button>
+  </details>
+ </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
