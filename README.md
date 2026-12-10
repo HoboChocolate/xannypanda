@@ -1,5 +1,7 @@
 # XannyPanda
 
+> **Work in progress.** XannyPanda is still being playtested by our family. Things will change, and it isn't released anywhere yet.
+
 An AI-driven 3D virtual pet for an 8-year-old. Meet **Ember**, a fluffy red panda who lives in a cozy Himalayan hut with a Living Room, Bedroom and Kitchen. Talk with Ember, feed it apples and bamboo, bang the drum, tuck it into bed and make up pretend-play adventures together. No ads, ever.
 
 ## Play it
