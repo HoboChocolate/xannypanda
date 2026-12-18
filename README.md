@@ -31,3 +31,7 @@ Files:
 - `web/` the game (`js/panda.js` character, `js/rooms.js` the hut, `js/brain.js` chat, `js/app.js` everything else)
 - `server/xannypanda.py` the local server and Ember's system prompt
 - `concepts/` the three original character designs. Ember (B) was chosen; Pip (A) and Mochi (C) are kept in `web/js/panda.js` for a later version.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
